@@ -1,0 +1,60 @@
+// Format Rupiah (server selalu mengirim integer rupiah).
+export function rupiah(n) {
+  if (n == null) return '-'
+  return 'Rp ' + Number(n).toLocaleString('id-ID')
+}
+
+// Tanggal hari ini dalam format YYYY-MM-DD (WIB).
+export function todayISO() {
+  const now = new Date(Date.now() + 7 * 3600 * 1000)
+  return now.toISOString().slice(0, 10)
+}
+
+export function nextDays(n) {
+  const base = new Date(Date.now() + 7 * 3600 * 1000)
+  return Array.from({ length: n }, (_, i) => {
+    const d = new Date(base)
+    d.setUTCDate(d.getUTCDate() + i)
+    return { iso: d.toISOString().slice(0, 10), label: labelID(d) }
+  })
+}
+
+const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu']
+const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']
+
+function labelID(d) {
+  return `${HARI[d.getUTCDay()]}, ${d.getUTCDate()} ${BULAN[d.getUTCMonth()]}`
+}
+
+export function jamLabel(h) {
+  return `${String(h).padStart(2, '0')}:00 - ${String(h + 1).padStart(2, '0')}:00`
+}
+
+// Peta status slot & booking ke teks/warna Indonesia.
+export const SLOT_LABEL = {
+  tersedia: { teks: 'Tersedia', warna: 'bg-chalk text-ink border-ink' },
+  ditahan: { teks: 'Ditahan', warna: 'bg-amber-board text-ink border-ink' },
+  terisi: { teks: 'Terisi', warna: 'bg-court-700 text-chalk/40 border-court-700' },
+}
+
+export const BOOKING_LABEL = {
+  pending_payment: 'Menunggu pembayaran DP',
+  held: 'Menunggu pembayaran DP',
+  confirmed: 'DP lunas — terkonfirmasi',
+  paid_full: 'Lunas penuh',
+  cancelled: 'Dibatalkan',
+  expired: 'Kadaluarsa',
+  needs_admin_check: 'Perlu dicek admin',
+}
+
+// Warna tema dari /api/settings (hex 6 digit) — fallback ke brand SlotKit.
+export function safeThemeColor(c, fallback = '#7c5cff') {
+  const s = typeof c === 'string' ? c.trim() : ''
+  return /^#[0-9a-fA-F]{6}$/.test(s) ? s : fallback
+}
+
+// Label unit dari pengaturan bisnis (Lapangan, Studio, Ruang, Unit, ...).
+export function resourceLabelOf(settings) {
+  const v = typeof settings?.resource_label === 'string' ? settings.resource_label.trim() : ''
+  return v || 'Unit'
+}

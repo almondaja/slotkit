@@ -1,0 +1,27 @@
+# Blueprint Render — deploy otomatis backend SlotKit.
+# Import repo ini di https://dashboard.render.com/blueprint (New → Blueprint).
+services:
+  - type: web
+    name: slotkit-api
+    runtime: go
+    rootDir: backend
+    buildCommand: go build -o app ./cmd/server
+    startCommand: ./app
+    plan: free
+    envVars:
+      - key: DATABASE_URL
+        sync: false        # isi manual dengan connection string Neon
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false        # isi manual (mis. admin123 untuk demo)
+      - key: ADMIN_JWT_SECRET
+        generateValue: true
+      - key: MIDTRANS_SERVER_KEY
+        sync: false        # server key sandbox Midtrans
+      - key: MIDTRANS_IS_PRODUCTION
+        value: "false"
+      - key: PUBLIC_BASE_URL
+        sync: false        # URL publik backend, mis. https://slotkit-api.onrender.com
+      - key: FRONTEND_ORIGIN
+        value: https://slotkit-demo.vercel.app

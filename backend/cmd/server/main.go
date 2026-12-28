@@ -1,0 +1,22 @@
+package main
+
+import (
+	"log"
+	"net/http"
+	"os"
+
+	"github.com/raymond/slotkit/backend/server"
+)
+
+func main() {
+	port := getenv("PORT", "8080")
+	log.Printf("SlotKit backend berjalan di :%s", port)
+	log.Fatal(http.ListenAndServe(":"+port, server.NewHandler()))
+}
+
+func getenv(k, def string) string {
+	if v := os.Getenv(k); v != "" {
+		return v
+	}
+	return def
+}
